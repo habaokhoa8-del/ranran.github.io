@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>王冉冉 · AI Native Builder</title>
+  <style>
+    :root {
+      --red: #e8315a;
+      --orange: #ff6b35;
+      --dark: #0d0d1a;
+      --card: #14142b;
+      --text: #e8e8f0;
+      --muted: #8888aa;
+      --border: rgba(255,255,255,0.07);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 40px;
+      background: rgba(13,13,26,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-size: 16px; font-weight: 700; color: var(--text); }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a { font-size: 13px; color: var(--muted); text-decoration: none; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center;
+      padding: 120px 20px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(232,49,90,0.15) 0%, transparent 70%),
+                  radial-gradient(ellipse 60% 40% at 80% 80%, rgba(255,107,53,0.1) 0%, transparent 60%);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(232,49,90,0.15);
+      border: 1px solid rgba(232,49,90,0.4);
+      color: var(--red);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+    .hero h1 {
+      font-size: clamp(42px, 8vw, 80px);
+      font-weight: 800;
+      line-height: 1.1;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(135deg, #fff 0%, var(--red) 60%, var(--orange) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: clamp(15px, 2.5vw, 20px);
+      color: var(--muted);
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .hero-cta {
+      display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+      position: relative;
+    }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all .2s;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--red), var(--orange));
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: var(--red); color: var(--red); }
+
+    /* STATS */
+    .stats {
+      display: flex; justify-content: center; flex-wrap: wrap;
+      gap: 1px;
+      background: var(--border);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-top: 80px;
+    }
+    .stat {
+      flex: 1; min-width: 160px;
+      padding: 32px 20px;
+      text-align: center;
+      background: var(--dark);
+    }
+    .stat .num {
+      font-size: 36px; font-weight: 800;
+      background: linear-gradient(135deg, var(--red), var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: block;
+    }
+    .stat .label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* SECTION */
+    section { padding: 80px 20px; max-width: 1000px; margin: 0 auto; }
+    .section-header { text-align: center; margin-bottom: 56px; }
+    .section-tag {
+      display: inline-block;
+      font-size: 11px; letter-spacing: 3px; color: var(--red);
+      text-transform: uppercase; margin-bottom: 12px;
+    }
+    .section-title { font-size: clamp(26px, 4vw, 38px); font-weight: 700; }
+    .section-desc { font-size: 15px; color: var(--muted); margin-top: 10px; }
+
+    /* TIMELINE */
+    .timeline { position: relative; }
+    .timeline::before {
+      content: '';
+      position: absolute; left: 28px; top: 0; bottom: 0;
+      width: 1px; background: var(--border);
+    }
+    .tl-item {
+      display: flex; gap: 28px;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .tl-dot {
+      flex-shrink: 0;
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 2px solid var(--red);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      position: relative; z-index: 1;
+    }
+    .tl-body {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      transition: border-color .2s;
+    }
+    .tl-body:hover { border-color: rgba(232,49,90,0.4); }
+    .tl-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .tl-title { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+    .tl-company {
+      display: inline-block;
+      font-size: 12px; color: var(--orange);
+      background: rgba(255,107,53,0.1);
+      padding: 2px 10px; border-radius: 4px;
+      margin-bottom: 14px;
+    }
+    .tl-points { list-style: none; }
+    .tl-points li {
+      font-size: 13px; color: #bbbbd0;
+      padding: 5px 0 5px 18px;
+      position: relative;
+      border-bottom: 1px solid var(--border);
+    }
+    .tl-points li:last-child { border-bottom: none; }
+    .tl-points li::before {
+      content: '▸'; color: var(--red);
+      position: absolute; left: 0;
+    }
+    .highlight-tag {
+      display: inline-block;
+      background: rgba(232,49,90,0.15);
+      color: var(--red);
+      font-size: 11px; font-weight: 700;
+      padding: 2px 8px; border-radius: 4px;
+      margin-left: 6px;
+    }
+
+    /* SKILLS */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .skill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color .2s, transform .2s;
+    }
+    .skill-card:hover { border-color: rgba(232,49,90,0.4); transform: translateY(-2px); }
+    .skill-icon { font-size: 28px; margin-bottom: 12px; }
+    .skill-name { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .skill-list { font-size: 12px; color: var(--muted); line-height: 2; }
+
+    /* TOOLS */
+    .tools-wrap { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .tool-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all .2s;
+    }
+    .tool-badge:hover { border-color: var(--red); color: var(--red); }
+
+    /* CONTACT */
+    .contact-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(232,49,90,0.08), rgba(255,107,53,0.05));
+    }
+    .contact-card h2 { font-size: 28px; font-weight: 700; margin-bottom: 12px; }
+    .contact-card p { color: var(--muted); margin-bottom: 28px; }
+    .contact-links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .contact-link {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 14px;
+      transition: all .2s;
+    }
+    .contact-link:hover { border-color: var(--red); color: var(--red); }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 32px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* SCROLL ANIM */
+    .fade-in { opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .6s; }
+    .fade-in.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">王冉冉</div>
+  <div class="nav-links">
+    <a href="#projects">项目</a>
+    <a href="#skills">技能</a>
+    <a href="#about">关于</a>
+    <a href="#contact">联系</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-tag">AI NATIVE · FDE · 随时到岗</div>
+  <h1><span class="grad">让 AI 真正</span><br>落地业务</h1>
+  <p class="hero-sub">不写 PPT，只做能跑的东西<br>从痛点出发，用 AI 工具链解决真实问题</p>
+  <div class="hero-cta">
+    <a href="#projects" class="btn btn-primary">看我做了什么</a>
+    <a href="#contact" class="btn btn-ghost">联系我</a>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><span class="num">50×</span><div class="label">内容生产效率提升</div></div>
+  <div class="stat"><span class="num">70×</span><div class="label">数据分析效率提升</div></div>
+  <div class="stat"><span class="num">15min</span><div class="label">选品分析从3小时压缩至</div></div>
+  <div class="stat"><span class="num">118万</span><div class="label">4个月带动销售额</div></div>
+  <div class="stat"><span class="num">3.3w+</span><div class="label">媒体矩阵涨粉</div></div>
+  <div class="stat"><span class="num">10+</span><div class="label">矩阵账号冷启动</div></div>
+  <div class="stat"><span class="num">5000+</span><div class="label">私域转化人数</div></div>
+  <div class="stat"><span class="num">735w</span><div class="label">抖音爆款单篇播放量</div></div>
+</div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header fade-in">
+    <div class="section-tag">AI Projects</div>
+    <div class="section-title">不是「用过 AI」<br>是「用 AI 解决了问题」</div>
+    <div class="section-desc">每一个项目都从真实业务痛点出发，有数据，有交付物</div>
+  </div>
+
+  <div class="timeline">
+
+    <div class="tl-item fade-in">
+      <div class="tl-dot">🚀</div>
+      <div class="tl-body">
+        <div class="tl-meta">2026.04 — 至今</div>
+        <div class="tl-title">AI 图文批量生成 & 投放数据闭环</div>
+        <div class="tl-company">北京秦点科技 · AI管培生 FDE</div>
+        <ul class="tl-points">
+          <li>痛点：单篇生成耗时 4 小时，投放反馈滞后，无法及时迭代</li>
+          <li>从 0-1 搭建图文批量生成工作流，沉淀文案 Skill、图片 Prompt 规则与批量生成模板</li>
+          <li>搭建投放数据看板，整合 CTR/CVR/CPA 等指标，按选题维度分析效果</li>
+          <li>日均产能由个位数提升至百套级别 <span class="highlight-tag">效率 ×50</span></li>
+          <li>激活 CVR、激活 CPA 等核心指标优于人工基准，数据分析效率提升 <span class="highlight-tag">×70</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-item fade-in">
+      <div class="tl-dot">⚙️</div>
+      <div class="tl-body">
+        <div class="tl-meta">2025.10 — 2026.04</div>
+        <div class="tl-title">跨境电商 ABS 数据分析工具</div>
+        <div class="tl-company">廊坊光辉熠熠 · 独立产品设计与开发</div>
+        <ul class="tl-points">
+          <li>痛点：每日数十万 ABS 搜索数据，人工分析耗时 3h+</li>
+          <li>多轮 Prompt 迭代（GPT/Gemini 生成初版 → Claude 优化代码 → Cursor 本地调试）</li>
+          <li>实现 CSV 数据一键导入、自动对比分析、排名变动监控及结果输出</li>
+          <li>分析时间从 3 小时缩短至 15 分钟 <span class="highlight-tag">↓92%</span>，首月稳定销售 200+ 单</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-item fade-in">
+      <div class="tl-dot">🎓</div>
+      <div class="tl-body">
+        <div class="tl-meta">2026.03 — 2026.04</div>
+        <div class="tl-title">「找到你的方向」大学生职业规划 AI 助手</div>
+        <div class="tl-company">MVP 项目负责人</div>
+        <ul class="tl-points">
+          <li>访谈数十名大学生，两轮问卷迭代，确定「真实职业路径数据」为差异化核心</li>
+          <li>设计 6 大模块：职业方向匹配、红海/蓝海分析、36 个行动计划、跳槽路径图等</li>
+          <li>Gemini 辅助设计访谈方案，Notion 整理构建 AI 知识库</li>
+          <li>Coze 平台搭建对话式智能体，集成 Claude 生成前端页面，完成可交互 Demo</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-item fade-in">
+      <div class="tl-dot">📺</div>
+      <div class="tl-body">
+        <div class="tl-meta">2025.05 — 2025.07</div>
+        <div class="tl-title">11 账号矩阵运营 · 爆款内容生产</div>
+        <div class="tl-company">搜狐 · 新媒体运营实习生</div>
+        <ul class="tl-points">
+          <li>负责抖音快手平台 11 个账号矩阵搭建与运营，累计涨粉 <span class="highlight-tag">3.3w+</span></li>
+          <li>产出 3 篇浏览量破万内容，借势热点《法医秦明》单篇最高浏览量达 <span class="highlight-tag">1.3w</span></li>
+          <li>借助蝉妈妈等数据工具分析流量规律，锁定 14:00–18:00 为流量高峰</li>
+          <li>建立数据驱动迭代机制：连续 3 天浏览量低于 5000 即更换选题，提升内容曝光效率</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tl-item fade-in">
+      <div class="tl-dot">📱</div>
+      <div class="tl-body">
+        <div class="tl-meta">2023.09 — 2025.09</div>
+        <div class="tl-title">16 账号内容矩阵 · 私域增长体系搭建</div>
+        <div class="tl-company">重庆大师兄科技 · 校园销售负责人</div>
+        <ul class="tl-points">
+          <li>0 到 1 搭建抖音+小红书共 16 个账号内容矩阵，<span class="highlight-tag">10+ 账号冷启动</span></li>
+          <li>单篇最高阅读量 642.2w，抖音爆款单篇播放量达 <span class="highlight-tag">735w</span>，月均引流私域 3,500+ 人</li>
+          <li>搭建 4,900+ 人私域社群，累计私域转化 <span class="highlight-tag">5,000+</span> 人，4 个月带动销售额超 <span class="highlight-tag">118万</span></li>
+          <li>统筹 80 人代理团队，推动销售话术与引流路径 SOP 标准化</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" style="background: rgba(255,255,255,0.01); padding: 80px 20px; max-width: 100%;">
+  <div style="max-width: 1000px; margin: 0 auto;">
+    <div class="section-header fade-in">
+      <div class="section-tag">Skills</div>
+      <div class="section-title">能力全景</div>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card fade-in">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-name">AI Native</div>
+        <div class="skill-list">
+          Claude · GPT · Gemini<br>
+          Cursor · Codex · Coze<br>
+          Hermes · Haha Agent · Multica<br>
+          结构化 Skill/Prompt 文档库
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-icon">📐</div>
+        <div class="skill-name">产品设计</div>
+        <div class="skill-list">
+          用户研究 · 需求定义<br>
+          MVP 搭建 · 测试迭代<br>
+          PRD 撰写 · AI 工作流设计<br>
+          Prompt Engineering
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-icon">📊</div>
+        <div class="skill-name">数据分析</div>
+        <div class="skill-list">
+          ACoS · TACoS · CTR · CVR<br>
+          CPA · 投放数据看板<br>
+          SPSS · Excel<br>
+          蝉妈妈 · 选题坐标系
+        </div>
+      </div>
+      <div class="skill-card fade-in">
+        <div class="skill-icon">📈</div>
+        <div class="skill-name">增长运营</div>
+        <div class="skill-list">
+          内容矩阵搭建<br>
+          私域社群运营<br>
+          跨境电商选品<br>
+          数据驱动内容迭代
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top: 40px;">
+      <div class="section-header fade-in" style="margin-bottom: 24px;">
+        <div class="section-tag">Tool Stack</div>
+      </div>
+      <div class="tools-wrap fade-in">
+        <span class="tool-badge">Claude</span>
+        <span class="tool-badge">GPT</span>
+        <span class="tool-badge">Gemini</span>
+        <span class="tool-badge">Cursor</span>
+        <span class="tool-badge">Codex</span>
+        <span class="tool-badge">Coze</span>
+        <span class="tool-badge">Hermes</span>
+        <span class="tool-badge">Haha Agent</span>
+        <span class="tool-badge">Multica</span>
+        <span class="tool-badge">Notion</span>
+        <span class="tool-badge">Axure</span>
+        <span class="tool-badge">XMind</span>
+        <span class="tool-badge">Photoshop</span>
+        <span class="tool-badge">SPSS</span>
+        <span class="tool-badge">蝉妈妈</span>
+        <span class="tool-badge">飞书多维表格</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header fade-in">
+    <div class="section-tag">About</div>
+    <div class="section-title">关于我</div>
+  </div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;" class="fade-in">
+    <div class="skill-card">
+      <div class="skill-icon">🎓</div>
+      <div class="skill-name">教育背景</div>
+      <div class="skill-list" style="line-height: 2.2;">
+        北华航天工业学院<br>
+        国际经济与贸易 · 本科<br>
+        2022.09 – 2026.06<br>
+        专业排名前 15%
+      </div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-icon">🏆</div>
+      <div class="skill-name">荣誉奖项</div>
+      <div class="skill-list" style="line-height: 2.2;">
+        国家级奖项 3 项<br>
+        跨境电商 / 国际贸易类<br>
+        省级及校级奖项 10+ 项<br>
+        多项目担任负责人
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-card fade-in">
+    <h2>聊聊看？</h2>
+    <p>正在寻找能把 AI 真正用起来的团队<br>随时到岗，期待共事</p>
+    <div class="contact-links">
+      <a href="mailto:habaokhoa8@gmail.com" class="contact-link">
+        <span>✉️</span> habaokhoa8@gmail.com
+      </a>
+      <a href="tel:13116578669" class="contact-link">
+        <span>📱</span> 131-1657-8669
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>王冉冉 · AI Native Builder · 2026</p>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
